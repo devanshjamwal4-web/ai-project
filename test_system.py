@@ -131,15 +131,25 @@ def test_college_format_exporter():
 
 def test_admin_authentication():
     print("Testing Teacher Incharge Admin Authentication...")
+    import secrets
     from auth import verify_admin_credentials
-    assert verify_admin_credentials("incharge", "dav@2026") is True
-    assert verify_admin_credentials("INCHARGE", "dav@2026") is True
-    assert verify_admin_credentials("admin", "dav@2026") is True
-    assert verify_admin_credentials("teacher", "dav@2026") is True
-    assert verify_admin_credentials("sanjeev.dhiman", "dav@2026") is True
-    assert verify_admin_credentials("student", "dav@2026") is False
-    assert verify_admin_credentials("incharge", "wrongpass") is False
-    assert verify_admin_credentials("", "") is False
+
+    test_pass = secrets.token_urlsafe(16)
+    saved = {k: os.environ.get(k) for k in ("SEATING_ADMIN_USER", "SEATING_ADMIN_PASS")}
+    os.environ["SEATING_ADMIN_USER"] = "incharge"
+    os.environ["SEATING_ADMIN_PASS"] = test_pass
+    try:
+        assert verify_admin_credentials("incharge", test_pass) is True
+        assert verify_admin_credentials("INCHARGE", test_pass) is True
+        assert verify_admin_credentials("student", test_pass) is False
+        assert verify_admin_credentials("incharge", "wrongpass") is False
+        assert verify_admin_credentials("", "") is False
+    finally:
+        for key, value in saved.items():
+            if value is None:
+                os.environ.pop(key, None)
+            else:
+                os.environ[key] = value
     print("✅ Teacher Incharge Authentication verification passed.")
 
 
