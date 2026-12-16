@@ -1036,7 +1036,7 @@ def build_report_pdf(output_pdf_path: str):
     story.append(Paragraph("6.1.7 Teacher Incharge Authentication Checks", h3_style))
     story.append(Paragraph(
         "The authentication module verifies that only valid incharge credentials (Username and Password) can unlock administrative tools. "
-        "It was tested against valid credentials ('incharge', 'dav@2026'), invalid passwords, non-existent users, and empty strings. Integration "
+        "It was tested against valid credentials loaded from app secrets, invalid passwords, non-existent users, and empty strings. Integration "
         "tests verified that unauthenticated users are strictly barred from file ingestion, debarment filtering, batch room resizing, and seating reshuffling.",
         body_style
     ))

@@ -19,7 +19,7 @@ import plotly.express as px
 import streamlit as st
 
 from styles import CUSTOM_CSS
-from auth import verify_admin_credentials
+from auth import admin_login_configured, verify_admin_credentials
 from parser import parse_uploaded_files, process_deletion_file
 
 # Safe dynamic import with reload to prevent stale cached module errors in Streamlit
@@ -199,7 +199,8 @@ def render_admin_login_form(location_key: str):
                 st.rerun()
             else:
                 st.error("❌ Invalid Username or Password. Please try again.")
-        st.caption("💡 *Default incharge: `incharge` | Password: `dav@2026`*")
+        if not admin_login_configured():
+            st.caption("⚠️ *No incharge accounts are configured. Add `SEATING_ADMIN_USER` and `SEATING_ADMIN_PASS` (or an `[admins]` table) to the app secrets.*")
 
 
 def run_seating_shuffling():

@@ -901,7 +901,7 @@ def generate_project_report(output_pdf_path: str):
     story.append(Paragraph("6.1.5 Authentication & Access Control Testing", h3_style))
     story.append(Paragraph(
         "Automated unit tests were executed on the authentication engine (<code>auth.py</code>). Tested credential verification against valid incharge accounts "
-        "(<code>incharge</code>, <code>admin</code>, <code>teacher</code>, <code>sanjeev.dhiman</code> with password <code>dav@2026</code>), "
+        "(loaded from Streamlit secrets or environment variables), "
         "invalid passwords, non-existent usernames, and empty inputs. Integration tests verified that unauthenticated users are strictly barred from "
         "uploading candidate files, processing student deletions, batch resizing examination halls, reshuffling seats, and swapping desks, "
         "while guaranteeing open, read-only inspection of the allocated seating matrix.",
@@ -935,11 +935,8 @@ def generate_project_report(output_pdf_path: str):
     code_snippet_1 = """# 1. Teacher Incharge Admin Authentication (auth.py)
 def verify_admin_credentials(username: str, password: str) -> bool:
     u, p = username.strip().lower(), password.strip()
-    valid_accounts = {
-        "incharge": ["dav@2026", "admin123"],
-        "teacher": ["dav@2026"], "sanjeev.dhiman": ["dav@2026"]
-    }
-    return u in valid_accounts and p in valid_accounts[u]
+    expected = load_admin_accounts().get(u)  # from st.secrets / env vars
+    return expected is not None and hmac.compare_digest(p, expected)
 
 # 2. Access Control Gating (app.py)
 if not st.session_state.is_admin:
