@@ -1,0 +1,21 @@
+# Python Bytecode & Cache
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+
+# Virtual Environment
+.env
+.venv
+env/
+venv/
+ENV/
+
+# Streamlit temporary data
+.streamlit/secrets.toml
+
+# OS & Editor Files
+.DS_Store
+Thumbs.db
+*.swp
+*.bak

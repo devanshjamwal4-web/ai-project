@@ -1,0 +1,784 @@
+=== PAGE 1 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR
+DEPARTMENT OF COMPUTER SCIENCE AND ENGINEERING
+MAJOR PROJECT REPORT
+ON
+SmartAttendance: Face Recognition Based
+University Attendance Management System
+Submitted in the partial fulfillment of the requirement for the award of degree
+of
+Bachelor of Technology
+in
+Computer Science and Engineering
+Batch (2023-2027)
+Submitted to: Submitted by:
+Er. Sanjeev Dhiman Aman Pathak
+Assistant Prof. CSE 12300536
+
+=== PAGE 2 ===
+SmartAttendance
+ACKNOWLEDGEMENT
+I would like to express my sincere gratitude to my project guide Er. Sanjeev Dhiman ,
+for their valuable guidance, constructive feedback, and continuous support throughout
+the duration of this project. I am also thankful to Dr. Rahul Hans and the Department
+of Computer Science & Engineering for providing the necessary resources and an
+encouraging academic environment.
+My appreciation extends to all faculty members and classmates whose suggestions
+and cooperation helped strengthen the quality of this work. Lastly, I am deeply grateful
+to my family for their constant encouragement and support, which motivated me to
+complete this project successfully.
+
+=== PAGE 3 ===
+SmartAttendance
+ABSTRACT
+SmartAttendance is a university attendance management application that assists
+teachers in recording student attendance through face recognition. It provides
+separate role-based access for Admin, HOD, Teacher, and Student users and
+supports student registration, academic grouping, teacher-subject allocation,
+attendance sessions, face verification, attendance records, and report generation.
+The application is developed in Python using Streamlit for the user interface and SQLite for
+data storage. DeepFace with the FaceNet512 model is used for face representation and
+matching. OpenCV supports image decoding and processing, while MediaPipe Face Mesh is
+used for a basic two-image blink challenge. Students can view their attendance summary and
+history; teachers and HODs can review scoped reports. The attendance workflow validates
+department, semester, section, and student eligibility, and checks for duplicate attendance in
+the same session.
+The application provides role-based panels for:
+ Administrator and HOD
+ Teachers and Students
+
+=== PAGE 4 ===
+SmartAttendance
+DECLARATION
+I, AMAN PATHAK, hereby declare that the work presented in this project report titled
+“SmartAttendance: Face Recognition Based University Attendance Management System” is
+my project work, carried out under the guidance of Er. Sanjeev Dhiman(Assistant Prof. CSE),
+Department of Computer Science and Engineering, DAV University, Jalandhar, in partial
+fulfilment of the requirements for the award of the Bachelor of Technology degree in Computer
+Science and Engineering.
+To the best of my knowledge, the matter embodied in this report has not been submitted to any
+other University or Institute for the award of any degree or diploma. The project description
+and implementation details included here relate to the SmartAttendance application.
+Er. Sanjeev Dhiman Aman Pathak
+Assistant Prof. CSE 12300536
+
+=== PAGE 5 ===
+SmartAttendance
+Table of Content
+CHAPTER 1: INTRODUCTION.................................................................1-2
+1.1 Introduction of Project Report.........................................................1
+1.2 Introduction to Project.................................................................2
+CHAPTER 2: PROJECT TITLE AND OVERVIEW..............................2-5
+2.1 Project Title................................................................................2
+2.2 Project Overview.........................................................................2
+2.3 Objectives....................................................................................4
+CHAPTER 3: TECHNOLOGIES USED....................................................6-11
+3.1 Frontend.....................................................................................6
+3.2 Backend.......................................................................................7
+3.3 Tools Used.................................................................................10
+CHAPTER 4: SDLC MODEL.....................................................11-13
+4.1 Introduction to SDLC.................................................................11
+4.2 SDLC Model Used.....................................................................11
+4.3 Phases of SDLC.........................................................................12
+CHAPTER 5: SYSTEM DESIGN & REQUIREMENTS..................14-18
+5.1 System Architecture..................................................................14
+5.2 Data Flow Diagrams (DFDs)........................................................16
+5.3 System Requirements...............................................................18
+CHAPTER 6: TESTING, MAINTENANCE, AND
+RESULTS......................19-23
+6.1 Testing.......................................................................................19
+6.2 Maintenance..............................................................................21
+6.3 Results.......................................................................................22
+CHAPTER 7: CONCLUSION.................................................................24-25
+7.1 Conclusion................................................................................24
+
+=== PAGE 6 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 1
+CHAPTER 1- INTRODUCTION
+1.1 Introduction of Project Report
+This chapter introduces the SmartAttendance project and explains the purpose of this report.
+It records the problem addressed, project objectives, technologies and tools used, system
+design, implemented workflows, testing approach, and limitations identified during
+development.
+This section explains why the report is important for the SmartAttendance project. It
+documents how the application manages role-based access, student face enrollment, teacher-
+led attendance verification, department-level monitoring, and student attendance records.
+ It records the project objectives and the roles of Admin, HOD, Teacher, and Student users.
+ It explains student registration using academic details and five facial poses for FaceNet512
+embedding generation.
+ It documents the Python, Streamlit, SQLite, DeepFace, OpenCV, MediaPipe Face Mesh, and
+supporting libraries used in the application.
+ It describes the teacher attendance workflow, including the two-image blink check, face
+matching, class-group validation, and attendance saving.
+ It explains how Admin and HOD users manage or review academic records and how
+students view their own attendance information.
+ It records the checks used to prevent invalid or duplicate attendance entries for a session.
+ It identifies current limitations, including the need for systematic recognition testing and
+stronger anti-spoofing evaluation.
+ It provides a reference for maintaining the application and planning future improvements.
+1.2 Introduction to Project
+Universities need reliable methods to record and review student attendance. Manual registers
+and repeated data entry can consume class time and may lead to calculation or record-keeping
+errors. SmartAttendance was developed to support a more organized process by using face
+
+=== PAGE 7 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 2
+recognition within a role-based attendance management application. Teachers select the
+appropriate academic group and subject, start an attendance session, and verify students
+through the camera-based workflow.
+
+=== PAGE 8 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 3
+CHAPTER 2- PROJECT TITLE AND OVERVIEW
+2.1 Project Title – SmartAttendance: Face Recognition Based
+University Attendance Management System
+2.2 Project Overview –
+SmartAttendance is a role-based university attendance management application.
+It brings together administrator controls, department-level HOD access, teacher
+attendance operations, and student-facing access in one Streamlit application. The
+system stores academic and attendance information in the local SQLite database
+named attendance.db.
+The application is implemented in Python. Streamlit provides the web interface;
+SQLite stores structured records; DeepFace with the FaceNet512 model creates
+and compares face embeddings; OpenCV decodes and processes camera images;
+and MediaPipe Face Mesh supports a basic blink challenge based on two still-
+image captures. NumPy handles numerical arrays, Pandas manages tabular
+records, and Plotly Express creates dashboard charts.
+Student enrollment records the student ID, full name, department, semester, and
+section. The registration workflow captures five separate poses—straight,
+slightly left, slightly right, slightly up, and slightly down. Each image is checked
+for exactly one face and converted into a 512-dimensional FaceNet512
+embedding. The five embeddings are stored with the student's record after all five
+images have been processed successfully.
+The application provides four roles—Admin, HOD, Teacher, and Student. The
+pages shown to a logged-in user depend on the role, and HOD and Teacher views
+are restricted to their assigned department or subjects.
+
+=== PAGE 9 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 4
+1. Admin Panel:
+The Admin Panel manages the main records and user accounts required by the
+university attendance workflow. It provides an overall dashboard with student,
+subject, session, and attendance-record counts, charts for attendance by subject
+and student distribution by department, and a recent-attendance table.
+ Register students with student ID, name, department, semester, and section.
+ Capture five face poses, detect one face per image, and generate five FaceNet512 embeddings.
+ Create and manage teacher accounts, HOD accounts, and student login accounts.
+ Assign subjects to teachers and review the current teacher-subject assignments.
+ View and search student records, subject records, attendance records, and face-registration
+summaries.
+ Filter attendance records by subject, date, and section, and export student or attendance data as
+CSV files.
+The administrator also activates or deactivates HOD accounts. HOD account
+creation and status changes are written to the audit log.
+2. HOD Panel:
+Each HOD account is associated with a department. The HOD dashboard displays
+department-level student, active-teacher, subject, and attendance-record counts.
+HOD pages show only information belonging to the assigned department.
+ View department teachers, department students, and department subjects.
+ Review department attendance records and filter them by semester and section.
+ Download department student lists and department attendance reports in CSV format.
+ The department restriction is applied in database queries using the HOD's assigned
+department.
+
+=== PAGE 10 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 5
+3. Teacher Panel:
+ Teachers can view their assigned subjects, recent attendance in
+those subjects, and their attendance reports. To mark attendance, a
+teacher selects an available session belonging to an assigned
+subject.
+If a session has no section assigned, the teacher selects Section A or B and saves
+that section to the session. The saved section is then displayed as fixed for that
+session.
+The teacher captures an open-eye image and a second image after asking the
+student to blink. The application checks the eye aspect ratios, recognizes the face
+only against the selected department, semester, and section, validates student
+eligibility, and records attendance as Present.
+Teachers can filter their attendance reports by semester and section and download
+the filtered report as CSV.
+Project Objectives:
+ To provide separate role-based access for Admin, HOD, Teacher, and Student users.
+ To maintain student identity and academic grouping through student ID, name, department,
+semester, and section.
+ To register five facial poses per student and generate FaceNet512 embeddings for face
+matching.
+ To support teacher account creation, HOD department assignment, student login management,
+and teacher-subject allocation.
+ To recognize a student using DeepFace and FaceNet512 with cosine-distance comparison and
+a configured threshold of 0.30.
+ To add a basic two-image blink challenge using MediaPipe Face Mesh and eye-aspect-ratio
+comparison.
+ To restrict face matching and attendance saving to the selected department, semester, section,
+and session.
+
+=== PAGE 11 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 6
+4. Student Panel:
+The Student Panel provides each student with access to their own profile
+and attendance information. The Student Dashboard displays the student's
+ID, name, department, semester, and section. It calculates overall
+attendance, classes attended, and total classes, and presents subject-wise
+attendance percentages in a table and chart.
+The dashboard highlights subjects where attendance is below 75%. The
+My Attendance History page displays the student's date, time, subject,
+status, and marked-at timestamp. Students can download their own
+attendance history as a CSV file. The student account is linked through
+the student ID and is stored separately from face embeddings and
+attendance entries.
+
+=== PAGE 12 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 7
+CHAPTER 3: TECHNOLOGIES USED
+3.1 Frontend:
+Streamlit
+Streamlit is the Python framework used to build the SmartAttendance web interface. The
+application uses Streamlit page titles, sidebars, forms, buttons, selection controls, metrics,
+tables, camera-input widgets, and download buttons. The interface is organized into role-
+specific pages, so users see the tools relevant to their assigned role.
+Role-based navigation: The sidebar menu changes according to the authenticated role. Admin
+users receive administration and monitoring pages, HOD users receive department pages,
+Teachers receive subject and attendance pages, and Students receive student-facing pages.
+Forms and input controls: Streamlit forms collect student details, teacher and HOD account
+information, subject assignments, and session selections. Validation messages are displayed
+when required information is missing or an operation cannot be completed.
+Camera and file controls: The st.camera_input widget captures face images during student
+registration, face testing, and teacher attendance. Download buttons provide CSV exports for
+the relevant records.
+Dashboard components: st.metric displays totals, st.dataframe displays database records, and
+st.plotly_chart displays interactive charts. These components are used to present attendance
+and department summaries.
+Importance of Streamlit in Project:
+Streamlit connects the user interface to the Python application logic. It provides the screens
+for login, role-based navigation, student registration, face capture, attendance marking,
+account administration, dashboards, reports, and CSV downloads. The supplied application
+interface and workflow are implemented in Python with Streamlit.
+3.2 Backend:
+Python
+Python is the main programming language of SmartAttendance. The supplied application
+code uses Python to implement database access, authentication, role checks, student
+registration, image processing, face matching, blink verification, attendance validation,
+dashboards, and report generation.
+Authentication and password handling: Teacher, HOD, and student account passwords are
+processed with PBKDF2-HMAC-SHA256 using a random salt and 200,000 iterations. The
+verification function compares password digests using secrets.compare_digest. The
+administrator login uses a configured credential hash in the application.
+Application state and validation: Streamlit session state retains the logged-in role and relevant
+account identifiers while the user works. The application checks required fields, role
+permissions, selected class details, face-image availability, and database operation results.
+
+=== PAGE 13 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 8
+Importance of Python in Project:
+Python coordinates all major SmartAttendance components. It receives user input from
+Streamlit, executes SQL queries through sqlite3, processes images with OpenCV, calls
+DeepFace and MediaPipe for face-related operations, and uses Pandas and Plotly Express to
+prepare and present records.
+SQLite Database
+SQLite is a lightweight relational database that stores information in the local file
+attendance.db. The application opens database connections through Python's sqlite3 module
+and uses SQL queries to insert, retrieve, update, and join records. It does not require a
+separate database server for the local application.
+Tables and records used by the application:
+students: Stores student identity and academic grouping fields used by the application,
+including student_id, name, department, semester, section, and the serialized face_embedding
+data.
+subjects: Stores subject identifiers and subject details used for department and semester
+mapping, including subject_id, subject_name, department, and semester.
+sessions: Stores attendance-session details such as session_id, subject_id, session_date,
+start_time, and the section assigned to that session.
+attendance: Stores attendance entries linked to a session and student, including attendance_id,
+session_id, student_id, status, and marked_at.
+teachers and teacher_subjects: Store teacher login/profile information and the many-to-many
+assignment between teachers and subjects. The assignment table uses teacher_id and
+subject_id as its composite primary key.
+hods and departments: Store HOD account information and department names. An HOD
+account is associated with a department so its dashboard and data queries remain department-
+specific.
+student_accounts: Stores student login credentials separately from face embeddings and
+attendance entries. The student_id links the account to the registered student; the account also
+stores a password hash, creation time, and active status.
+audit_logs: Records administrative actions related to HOD account creation, activation, and
+deactivation, including actor, action, target, and details fields.
+Importance of SQLite in Project:
+SQLite provides persistent storage for student registration, teacher and HOD accounts,
+subject assignments, attendance sessions, face embeddings, and attendance records. The
+application uses SQL joins to create dashboards and reports and uses parameterized queries
+for operations involving user-selected values.
+
+=== PAGE 14 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 9
+DeepFace and FaceNet512
+DeepFace is the facial-analysis library used by SmartAttendance. The application calls
+DeepFace.extract_faces and DeepFace.represent with the RetinaFace detector backend and
+the FaceNet512 recognition model. FaceNet512 converts a detected face into a 512-value
+numerical embedding that can be stored and compared.
+Student enrollment: The registration form asks for five separate face poses: straight, slightly
+left, slightly right, slightly up, and slightly down. Each image is decoded, checked to ensure
+exactly one face is detected, and processed to generate a 512-dimensional embedding. The
+application saves the student record only after all five images have been processed
+successfully.
+Face matching: During attendance, the open-eye image is processed to generate a live
+embedding. The application loads stored embeddings only for students in the selected
+department, semester, and section. It calculates cosine distance between the live embedding
+and stored embeddings and selects the closest candidate.
+Matching threshold: The configured FACE_MATCH_THRESHOLD is 0.30. A candidate is
+accepted only when the best cosine distance is less than or equal to this threshold. This is a
+configured application threshold, not a measured recognition-accuracy percentage.
+Importance of DeepFace and FaceNet512 in Project:
+DeepFace and FaceNet512 provide the face representation and matching step. Five
+enrollment embeddings help represent different head poses. At attendance time, matching is
+restricted to the selected class group rather than searching every student in the database.
+Figure: DeepFace and FaceNet512
+OpenCV
+OpenCV is used to decode and process the image bytes captured by Streamlit. The
+application converts the captured image bytes into NumPy arrays and uses cv2.imdecode to
+obtain image frames. The frames are passed to DeepFace for face detection and embedding
+generation and to MediaPipe for eye-landmark analysis.
+OpenCV also converts image color order from BGR to RGB before the frame is processed by
+MediaPipe Face Mesh. Invalid or unreadable frames are rejected and the user is asked to
+capture the image again.
+
+=== PAGE 15 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 10
+Importance of OpenCV in Project:
+OpenCV forms the image-handling bridge between Streamlit camera input and the face-
+analysis libraries. It is used during the five-pose registration process, the face-recognition test
+page, and the teacher's attendance capture workflow.
+MediaPipe Face Mesh
+MediaPipe Face Mesh estimates facial landmarks from an image. SmartAttendance uses the
+landmarks around both eyes to calculate an Eye Aspect Ratio (EAR). The eye ratio is
+calculated from vertical distances between selected eye landmarks divided by the horizontal
+eye width.
+Two-image blink challenge: The teacher captures one still image with both eyes open and a
+second still image after asking the student to blink and close both eyes. The application
+processes both images separately and compares the open-eye and closed-eye ratios.
+Current checks in the code: The open-eye ratio must be at least 0.20, the closed-eye ratio
+must be no more than 0.19, and the difference between the two ratios must be at least 0.045.
+The image processing requires exactly one clearly visible face in each capture.
+Important limitation: This is a basic two-image blink challenge. It is not continuous video-
+based liveness detection and is not a certified anti-spoofing system. A stronger liveness
+method would be a future enhancement.
+Importance of MediaPipe Face Mesh in Project:
+MediaPipe Face Mesh provides the eye landmarks needed for the application's basic blink
+challenge. Attendance proceeds to face matching only after the blink check passes. The report
+therefore describes this function as a basic liveness step and does not claim complete spoof
+protection.
+Figure: MediaPipe Face Mesh
+NumPy and Pandas
+NumPy provides numerical arrays and mathematical operations used to decode image bytes,
+store embeddings in array form, calculate vector norms, and calculate cosine
+similarity/distance. Pandas is used to read SQL query results into DataFrames, filter
+attendance records, group student counts, and prepare data for tables and CSV export.
+
+=== PAGE 16 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 11
+Importance of NumPy and Pandas in Project:
+NumPy supports the face-embedding and image-processing calculations. Pandas supports the
+tabular data workflows used in student lists, department reports, teacher reports, attendance
+filtering, and dashboard summaries.
+Plotly Express
+Plotly Express is the charting interface used to create interactive visualizations from Pandas
+DataFrames. The Admin Dashboard uses a bar chart to show recorded attendance by subject
+and a doughnut-style pie chart to show student distribution by department.
+Importance of Plotly Express in Project:
+Plotly Express makes the dashboard summaries easier to interpret by presenting subject
+attendance counts and department-wise student distribution visually. These charts are
+displayed through Streamlit.
+3.3 Tools Used:
+Visual Studio Code
+Visual Studio Code is the code editor used during development. It provides a workspace for
+Python source files, an integrated terminal for running the Streamlit application and installing
+packages, and debugging support for diagnosing code and environment errors.
+Python Virtual Environment and pip
+A Python virtual environment isolates the packages installed for SmartAttendance from other
+Python projects. pip is used to install and manage the libraries required by the application,
+including Streamlit, DeepFace, OpenCV, MediaPipe, NumPy, Pandas, and Plotly Express.
+Web Browser
+A web browser is used to open the local Streamlit application address and interact with the
+dashboard, registration forms, attendance pages, tables, and reports. The browser is the access
+point for the user interface
+Git and GitHub
+Git and GitHub are used for source-code version control and repository hosting where the
+SmartAttendance project repository is maintained. They support code history and backup, but
+they are not part of the application's runtime attendance-processing pipeline.
+Figure: GitHub repository
+
+=== PAGE 17 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 12
+CHAPTER 4 – SOFTWARE DEVELOPMENT LIFE CYCLE
+(SDLC) MODEL
+4.1 Introduction to SDLC:
+The Software Development Life Cycle (SDLC) is a structured process used to plan, design,
+develop, test, and maintain software. It divides development work into phases so that
+requirements, design decisions, implementation activities, and testing results can be
+documented systematically.
+Following an SDLC approach helps organize development tasks, identify requirements, review
+progress, and detect issues before the software is used more widely.
+For SmartAttendance, the SDLC provides a framework for developing the role-based
+attendance workflow, student registration, face processing, session management, and
+attendance reporting.
+4.2 SDLC Model Used:
+The Waterfall Model is used as the organizing model for documenting the development of
+SmartAttendance. It follows a sequence of phases: requirement analysis, system design,
+implementation, testing, deployment preparation, and maintenance.
+The model provides a clear structure for describing the project from its requirements through
+implementation and testing. Development feedback was also used to refine individual features
+where required.
+The Waterfall structure helped organize the work on user roles, student records, face
+registration, attendance sessions, database operations, and reporting.
+4.3 Phases of SDLC:
+The SmartAttendance project activities are described through the following SDLC phases.
+
+=== PAGE 18 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 13
+4.3.1 Requirement Analysis
+The requirements were identified around role-based access for Admin, HOD, Teacher, and
+Student users; student registration; academic grouping; teacher-subject allocation; attendance
+sessions; face verification; duplicate prevention; and attendance reporting. The system also
+requires a camera, a supported Python environment, and the required application libraries.
+4.3.2 System Design
+The system design covered the following main areas:
+ Planning the SQLite storage for application, student, session, and attendance
+information.
+ Designing role-based workflows for Admin, HOD, Teacher, and Student users.
+ Planning student registration with multiple face poses and face-embedding generation.
+ Designing the teacher attendance workflow with department, semester, section, subject,
+and session validation.
+4.3.3 Implementation
+The application was implemented using Python and Streamlit.
+ Streamlit was used to build the role-based user interface.
+ SQLite was used for persistent application data storage.
+ DeepFace with FaceNet512 was integrated for face representation and matching.
+ OpenCV and MediaPipe Face Mesh were used for image handling and the basic blink
+challenge.
+NumPy, Pandas, and Plotly Express were used in the Python environment for numerical,
+tabular, and visualization tasks where required.
+
+=== PAGE 19 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 14
+4.3.4 Testing
+Development-level functional checks were carried out on the main application workflows.
+ Login and role-based access workflows.
+ Student registration and face-pose capture workflow.
+ Teacher subject selection, attendance session creation, and academic-group
+validation.
+Face capture, blink challenge, face matching, and attendance record saving.
+4.3.5 Deployment Preparation
+The application can be run in a Python environment after installing the required dependencies
+and configuring the project files. A separate computer requires its own compatible Python
+environment, packages, camera access, and application database setup.
+4.3.6 Maintenance
+Maintenance may include resolving software errors, updating dependencies, reviewing
+database consistency, improving image capture, and refining the attendance workflow based
+on testing feedback and actual use.
+
+=== PAGE 20 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 15
+CHAPTER 5: SYSTEM DESIGN AND REQUIREMENTS
+5.1 System Architecture
+SmartAttendance follows a Python-based application architecture. The Streamlit interface
+receives user input, Python application logic manages authentication and attendance workflows,
+SQLite stores application records, and the face-processing components support student
+verification.
+ User Interface (Streamlit): Provides role-based pages and forms for Admin, HOD,
+Teacher, and Student users.
+ Application Logic (Python): Handles authentication, role checks, student
+registration, academic validation, session management, attendance processing,
+and report generation.
+ Database (SQLite): Stores application information required for users, student
+records, attendance sessions, and attendance entries.
+ Face Processing: DeepFace with FaceNet512 is used for face embeddings and
+matching. OpenCV handles image capture and processing, while MediaPipe Face
+Mesh supports the two-image blink challenge.
+ Supporting Libraries: NumPy, Pandas, and Plotly Express support numerical,
+tabular, and visualization tasks in the Python application environment.
+5.1.1 Presentation Layer
+The presentation layer is implemented with Streamlit. It provides the login screen, role-
+specific sidebars, dashboards, forms, camera-input controls, data tables, filters, and CSV
+download actions. Each role is shown only the pages permitted by the application logic.
+5.1.2 Application Layer
+The Python application layer validates login credentials and role permissions, manages
+student and staff accounts, registers face images, creates face embeddings, runs the blink
+challenge, selects the closest face match, validates attendance-session details, and prepares
+dashboard and report data.
+5.1.3 Data Layer
+The data layer is the local SQLite database attendance.db. The application reads and writes
+student, subject, session, attendance, teacher, HOD, student-account, teacher-subject,
+
+=== PAGE 21 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 16
+department, and audit-log records. The database is accessed through sqlite3 connections and
+SQL queries.
+5.1.4 Face Processing Layer
+The face-processing layer combines OpenCV image decoding, RetinaFace face detection
+through DeepFace, FaceNet512 embedding generation, cosine-distance comparison, and
+MediaPipe Face Mesh eye-landmark measurement. It is called during registration, face
+testing, and teacher attendance.
+5.1.5 Security and Access Control
+Teacher, HOD, and student account passwords are stored as salted PBKDF2-HMAC-
+SHA256 hashes using 200,000 iterations. Password verification uses secrets.compare_digest.
+Role-specific page routing and department- or subject-scoped database queries limit the
+records shown to HODs and teachers.
+5.2 Data Flow Diagrams (DFDs):
+5.2.1 Student Enrollment Data Flow
+Admin enters the student's ID, name, department, semester, and section. The application
+checks that the required details are present and that the student ID is not already registered.
+Five camera images are captured in the required poses. Each image is decoded, checked for
+one detected face, and processed into a 512-dimensional FaceNet512 embedding. After all
+five images succeed, the student details and serialized embeddings are committed to SQLite.
+5.2.2 Teacher Attendance Data Flow
+The teacher logs in and selects an attendance session from the assigned subjects. The
+application obtains the session's subject, department, semester, date, time, and section. If the
+session section is not yet assigned, the teacher chooses Section A or B and the selection is
+saved to the session record. The section is then treated as fixed for that session.
+The teacher captures the open-eye and closed-eye images. MediaPipe Face Mesh calculates
+eye aspect ratios and verifies that the two captures show a clear blink difference. If the
+challenge passes, DeepFace generates a live FaceNet512 embedding from the open-eye
+image. The matching process compares it only with stored embeddings for students in the
+selected department, semester, and section.
+Before saving attendance, the application verifies that the session's subject belongs to the
+selected department and semester, that the session section matches the selected section, and
+that the recognized student belongs to the same department, semester, and section. If an
+attendance record already exists for that student and session, a duplicate is not added.
+Otherwise, a Present record with a timestamp is saved.
+
+=== PAGE 22 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 17
+5.2.3 Reporting Data Flow
+Admin reports join attendance, students, sessions, and subjects to show student identity,
+subject, session date, attendance status, and marking time. HOD reports are restricted to the
+HOD's department and can be filtered by semester and section. Teacher reports are restricted
+to assigned subjects and can be filtered by semester and section. Available lists can be
+exported as CSV files.
+Data Flow Diagrams describe how information moves between users, application processes,
+and data storage. In SmartAttendance, the main flows include user login, student registration,
+face-image processing, attendance session selection, student verification, attendance saving,
+and report retrieval.
+5.2.1 Admin and HOD Workflow
+The Admin/HOD workflow includes account and student information management, academic
+details, face registration, and review of attendance information according to the permissions
+provided by the application.
+
+=== PAGE 23 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 18
+5.2.2 Teacher and Student Workflow
+The teacher workflow includes assigned subject selection, attendance session
+setup, department/semester/section selection, face capture, blink challenge, face
+matching, attendance validation, and saving the attendance entry. Students can
+access the student-facing information available to their role.
+
+
+=== PAGE 24 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 19
+5.3 System Requirements:
+The following requirements describe the environment needed to develop and run
+SmartAttendance. Actual performance depends on the computer, camera quality, lighting
+conditions, and installed software dependencies.
+5.3.1 Hardware Requirements:
+Component Minimum Requirement Recommended Requirement
+Processor Intel Core i3 Intel Core i5 or above
+RAM 4 GB 8 GB or more
+Hard Disk 100 GB (free space) 256 GB SSD
+Monitor 1024 × 768 resolution Full HD (1920 × 1080)
+Input Devices Keyboard and Mouse Standard Input Devices
+Internet Connection Required for testing &deployment Stable High-Speed Connection
+5.3.2 Software Requirements:
+Software Details / Version
+Operating System Windows 10/11, Ubuntu 20+, or macOS
+Code Editor Visual Studio Code
+Backend Python
+Frontend Streamlit
+Database SQLite
+Version Control
+System Git and GitHub
+Browser Google Chrome / Mozilla Firefox
+Terminal/Command
+Line Windows CMD / Bash / PowerShell
+
+=== PAGE 25 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 20
+CHAPTER 6: TESTING, MAINTENANCE, AND RESULTS
+6.1 Testing:
+6.1.5 Face Registration Checks
+The registration workflow requires all five pose images. It rejects missing captures,
+unreadable image frames, images with no face or more than one face, duplicate student IDs,
+and embeddings that do not have the expected 512 values. The database insert is performed
+only after all five embeddings have been generated successfully.
+6.1.6 Face Matching Checks
+The recognition function requires exactly one detected face in the attendance image. It loads
+stored face embeddings only from the selected department, semester, and section, calculates
+cosine distance, and accepts the closest student only when the distance is at or below the
+configured threshold of 0.30. This threshold is a configuration value; it is not a measured
+accuracy score.
+6.1.7 Blink Challenge Checks
+The blink function requires exactly one detected face in each still image. It checks that the
+first capture has an open-eye ratio of at least 0.20, the second capture has a closed-eye ratio
+of no more than 0.19, and the ratio difference is at least 0.045. Failed checks display a
+message and stop the attendance flow before face matching.
+6.1.8 Attendance Saving Checks
+The attendance-saving function checks the selected session, its subject department and
+semester, the saved session section, and the recognized student's department, semester, and
+section. It checks for an existing session-student record before inserting a Present status with
+the current date and time.
+Testing Status and Limitations
+The application includes a Face Recognition Test page that can compare a captured face
+against registered face data without saving attendance. The screenshots demonstrate the
+implemented screens and workflows. A controlled accuracy study using a fully enrolled
+student population, different lighting conditions, and a documented set of genuine/impostor
+test samples has not been reported here; therefore, no recognition-accuracy percentage is
+claimed.
+Testing is required to check whether the application workflows operate according to their
+requirements. SmartAttendance has been reviewed through development-level functional
+
+=== PAGE 26 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 21
+checks. Broad recognition accuracy evaluation with a complete registered student population
+is still pending.
+6.1.1 Login and Role Testing
+Login and role access should be checked with valid and invalid credentials to confirm that each
+user can access only the functions permitted by the assigned role.
+ Valid credentials
+ Invalid credentials
+ Role-specific page access
+ Unauthorized access handling
+6.1.2 Module Testing
+The main modules are checked separately to review their expected behaviour:
+ Admin/HOD: user management, student information, registration, and academic details.
+ Teacher: assigned subjects, session creation, group selection, face capture, and
+attendance saving.
+Student: access to the student-facing information available in the application.
+6.1.3 Validation Testing
+The application workflow includes checks for required information and attendance eligibility:
+ Required student registration details.
+ Valid user credentials and role permissions.
+ Department, semester, and section consistency.
+ Student eligibility for the selected attendance session.
+Prevention of duplicate attendance for the same student in one session.
+6.1.4 Face Verification and Error Handling
+ The current face workflow uses two separate still-image captures: an open-eye image
+and a second image after a blink/eye-closure action. MediaPipe Face Mesh landmarks
+
+=== PAGE 27 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 22
+are used to compare eye aspect ratios. The first open-eye image is then used for face
+matching through DeepFace and FaceNet512.
+ Missing, unclear, or unsuitable face images.
+ A student whose registered academic group does not match the selected session.
+6.2 Maintenance
+Maintenance helps keep the application functional as dependencies, user requirements, and
+operating conditions change. SmartAttendance maintenance can include reviewing errors,
+updating Python packages, checking stored records, and improving camera capture and user
+guidance.
+6.2.1 Bug Fixes and Enhancements
+During development, issues involving package installation, camera access, face detection, and
+application workflows were reviewed and addressed where possible.
+ Reviewing login and role-based access behaviour.
+ Improving image capture guidance and face-processing workflow.
+ Checking attendance session and attendance record consistency.
+ Updating dependencies and testing compatibility after package changes.
+6.2.2 Future Scope and Scalability
+Further work can improve the project after controlled testing with registered students.
+ Conduct systematic face-recognition testing with registered students under different
+lighting and camera conditions.
+ Evaluate stronger anti-spoofing methods beyond the current two-image blink challenge.
+ Extend attendance analytics and reporting features.
+ Improve deployment, backup, and database administration for institutional use.
+ Evaluate security, performance, and scalability before wider deployment.
+
+=== PAGE 28 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 23
+6.3 Result
+6.3.1 Application Code and Workflow:
+1. Database Connection
+ 2. FaceNet512 Embedding Generation
+3. Student Embedding Storage
+4. Face Recognition and Cosine Distance
+
+
+=== PAGE 29 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 24
+5. MediaPipe Blink Verification
+ 6. Attendance and Session Validation
+
+
+=== PAGE 30 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 25
+6.3.2 Images of User Interface:
+
+=== PAGE 31 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 26
+CHAPTER 7: CONCLUSION
+SmartAttendance is a Python and Streamlit based university attendance management
+application that brings together role-based administration, department-level HOD access,
+teacher-led attendance sessions, student account access, face registration, face matching,
+attendance validation, and reporting. The local SQLite database stores the records required by
+these workflows.
+Student registration captures five head poses and creates five FaceNet512 embeddings.
+During attendance, the teacher selects a session and the application performs a two-image
+blink challenge using MediaPipe Face Mesh, then compares the open-eye face embedding
+against registered students in the selected department, semester, and section. Session and
+student eligibility checks are performed before attendance is saved, and the application
+checks for duplicate records.
+The Admin Dashboard provides student, subject, session, and attendance totals, attendance-
+by-subject and student-by-department charts, and recent attendance. HOD and Teacher pages
+provide scoped information and CSV reporting. Account-management workflows include
+teacher, HOD, and student accounts, subject assignment, and HOD status controls.
+The current application is a functional project prototype. The configured cosine-distance
+threshold and basic blink challenge are implementation settings, not evidence of a certified
+security level or measured recognition accuracy. Further work should include systematic real-
+student testing, stronger anti-spoofing, backup and deployment procedures, and
+security/performance evaluation before institutional production use.
+The project uses Python, Streamlit, SQLite, DeepFace with FaceNet512, OpenCV, MediaPipe
+Face Mesh, NumPy, Pandas, and Plotly Express within its application environment. It also
+applies academic-group validation and a session-student uniqueness rule to help prevent
+duplicate attendance records.
+The current application is a project prototype. Real-student enrollment and systematic
+recognition accuracy testing remain necessary, and the two-image blink check should be treated
+as a basic liveness step rather than a complete anti-spoofing solution.
+
+=== PAGE 32 ===
+SmartAttendance
+DAV UNIVERSITY, JALANDHAR 27
+REFERENCES
+The following official documentation and technical resources relate to the technologies used
+in SmartAttendance:
+ Python Documentation
+ Streamlit Documentation
+ SQLite Documentation
+ DeepFace Documentation
+ FaceNet Research and Documentation
+ OpenCV Documentation
+ MediaPipe Face Mesh Documentation
+ NumPy Documentation
+ Pandas Documentation
+ Plotly Express Documentation
+ Visual Studio Code Documentation
+
